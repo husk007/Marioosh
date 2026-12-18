@@ -4,7 +4,7 @@
  *  - Darioosh: niebieski kombinezon, żółty kask, torba z narzędziami, smukła sylwetka, mały klucz.
  * Rysowane na kanwie 40×48 jednostek logicznych (stopy na dolnej krawędzi), postać zwrócona w prawo.
  */
-import { hiCanvas, shade, type Img } from '../engine/gfx';
+import { hiCanvas, makeCanvas, shade, type Img } from '../engine/gfx';
 
 export type HeroFrame = 'idle' | 'walk0' | 'walk1' | 'jump' | 'attack' | 'climb0' | 'climb1' | 'swim' | 'hurt' | 'fall' | 'crouch' | 'victory'
   | 'glide' | 'hang' | 'wall' | 'pound' | 'roll0' | 'roll1' | 'roll2' | 'roll3';
@@ -45,11 +45,20 @@ function pose(f0: HeroFrame, LL: number): Pose {
 }
 
 type G = CanvasRenderingContext2D;
+/** kończyna jako gładka krzywa Béziera przechodząca przez staw (kolano/łokieć), z zewnętrznym konturem i twardym światłem (cel) */
+function curve(g: G, [a, b, c]: [[number, number], [number, number], [number, number]], dx = 0, dy = 0): void {
+  // punkt kontrolny tak, by krzywa przechodziła przez środkowy punkt (staw)
+  const qx = 2 * b[0] - (a[0] + c[0]) / 2, qy = 2 * b[1] - (a[1] + c[1]) / 2;
+  g.beginPath(); g.moveTo(a[0] + dx, a[1] + dy); g.quadraticCurveTo(qx + dx, qy + dy, c[0] + dx, c[1] + dy);
+}
 function limb(g: G, pts: [number, number][], w: number, fill: string, hi?: string): void {
   g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = OUTC; g.lineWidth = w + 1.1; g.stroke();
+  const p3 = pts as [[number, number], [number, number], [number, number]];
+  curve(g, p3); g.strokeStyle = OUTC; g.lineWidth = w + 1.1; g.stroke();
   g.strokeStyle = fill; g.lineWidth = w; g.stroke();
-  if (hi) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x - w * 0.18, y - w * 0.12) : g.moveTo(x - w * 0.18, y - w * 0.12))); g.strokeStyle = hi; g.globalAlpha = 0.55; g.lineWidth = Math.max(0.5, w * 0.3); g.stroke(); g.globalAlpha = 1; }
+  // cień własny po tylnej stronie kończyny (twarda krawędź cel-shadingu)
+  curve(g, p3, w * 0.2, w * 0.16); g.strokeStyle = 'rgba(37,26,49,0.28)'; g.lineWidth = w * 0.45; g.stroke();
+  if (hi) { curve(g, p3, -w * 0.2, -w * 0.14); g.strokeStyle = hi; g.globalAlpha = 0.6; g.lineWidth = Math.max(0.5, w * 0.28); g.stroke(); g.globalAlpha = 1; }
 }
 function arm(g: G, sx: number, sy: number, AL: number, [deg, bend]: [number, number, number], sleeve: string, sleeveHi: string, glove: string): [number, number] {
   const a = (deg * Math.PI) / 180; const hx = sx + Math.sin(a) * AL, hy = sy + Math.cos(a) * AL;
@@ -81,7 +90,20 @@ function wrench(g: G, x: number, y: number, ang: number, len: number, w: number)
   g.restore();
 }
 
+/** wspólny kontur zewnętrzny (INK) jak w ilustracjach SVG: sylwetka postaci rozlana o ~0.8 j. we wszystkich kierunkach */
+const INK = '#251a31';
 export function drawHero(brother: 'M' | 'D', frame: HeroFrame, big: boolean, night: boolean): Img {
+  const fig = drawFigure(brother, frame, big, night);
+  const { c, g } = hiCanvas(HERO_W, HERO_H);
+  const sil = makeCanvas(fig.width, fig.height);
+  const sg = sil.getContext('2d')!; sg.drawImage(fig, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = INK; sg.fillRect(0, 0, sil.width, sil.height);
+  const o = 0.75;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.drawImage(sil, Math.cos(a) * o, Math.sin(a) * o, HERO_W, HERO_H); }
+  g.drawImage(fig, 0, 0, HERO_W, HERO_H);
+  return c;
+}
+
+function drawFigure(brother: 'M' | 'D', frame: HeroFrame, big: boolean, night: boolean): Img {
   const { c, g } = hiCanvas(HERO_W, HERO_H);
   const P: Pal = { ...PAL[brother], ...(night ? NIGHT : {}) };
   const M = brother === 'M';
@@ -92,8 +114,7 @@ export function drawHero(brother: 'M' | 'D', frame: HeroFrame, big: boolean, nig
   const topY = hipY - TL + po.bob;                    // linia barków
   const climbing = frame === 'climb0' || frame === 'climb1';
 
-  // cień kontaktowy
-  if (frame !== 'jump' && !climbing && frame !== 'swim') { g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(cx + 0.5, HERO_H - 0.6, 8.5, 1.5, 0, 0, 7); g.fill(); }
+  void climbing;   // cień kontaktowy rysuje świat (worldDraw), żeby nie dublować go pod sprite'em WebP
 
   // tylna ręka i noga
   arm(g, cx - 0.5, topY + 1.8, TL * 0.82, po.farArm, shade(P.coat, 0.78), P.coatHi, shade(P.glove, 0.8));
@@ -112,17 +133,29 @@ export function drawHero(brother: 'M' | 'D', frame: HeroFrame, big: boolean, nig
 
   // tułów
   g.save(); g.translate(0, po.bob);
-  const hipW = tw * 0.9;
+  const hipW = tw * (M ? 0.86 : 0.8), bulge = M ? 1.6 : 0.5;
   const body = new Path2D();
-  body.moveTo(cx - tw, topY + 1); body.quadraticCurveTo(cx - tw - 0.2, topY - 0.7, cx - tw + 2, topY - 0.7); body.lineTo(cx + tw - 2, topY - 0.7); body.quadraticCurveTo(cx + tw + 0.2, topY - 0.7, cx + tw, topY + 1);
-  body.lineTo(cx + hipW, hipY + 1); body.lineTo(cx - hipW, hipY + 1); body.closePath();
-  g.fillStyle = OUTC; g.save(); g.translate(0, 0); g.lineWidth = 1.2; g.strokeStyle = OUTC; g.stroke(body); g.restore();
-  const tg = g.createLinearGradient(cx - tw, 0, cx + tw, 0); tg.addColorStop(0, P.coatLo); tg.addColorStop(0.3, P.coat); tg.addColorStop(0.62, P.coatHi); tg.addColorStop(1, P.coat);
+  body.moveTo(cx - tw + 0.6, topY - 0.7);
+  body.lineTo(cx + tw - 0.6, topY - 0.7);
+  body.quadraticCurveTo(cx + tw + 0.5, topY - 0.5, cx + tw + 0.2, topY + 1.6);                                     // bark
+  body.bezierCurveTo(cx + tw + bulge, topY + TL * 0.4, cx + hipW + bulge * 0.6, hipY - TL * 0.2, cx + hipW, hipY + 1);  // bok (brzuch M)
+  body.quadraticCurveTo(cx, hipY + 2.1, cx - hipW, hipY + 1);
+  body.bezierCurveTo(cx - hipW - bulge * 0.3, hipY - TL * 0.25, cx - tw - bulge * 0.4, topY + TL * 0.35, cx - tw - 0.2, topY + 1.6);
+  body.quadraticCurveTo(cx - tw - 0.5, topY - 0.5, cx - tw + 0.6, topY - 0.7);
+  body.closePath();
+  g.lineWidth = 1.3; g.strokeStyle = OUTC; g.lineJoin = 'round'; g.stroke(body);
+  // cel-shading: twarde progi zamiast miękkiego gradientu — jak w ilustracjach wrogów HD
+  const tg = g.createLinearGradient(cx - tw, 0, cx + tw, 0);
+  tg.addColorStop(0, P.coatLo); tg.addColorStop(0.3, P.coatLo); tg.addColorStop(0.3, P.coat); tg.addColorStop(0.66, P.coat); tg.addColorStop(0.66, P.coatHi); tg.addColorStop(0.8, P.coatHi); tg.addColorStop(0.8, P.coat); tg.addColorStop(1, P.coat);
   g.fillStyle = tg; g.fill(body);
   g.save(); g.clip(body);
   // odblaskowe pasy
-  g.fillStyle = P.refl; g.globalAlpha = 0.92; g.fillRect(cx - tw - 1, topY + TL * 0.62, tw * 2 + 2, 1.35); g.fillRect(cx - tw - 1, topY + TL * 0.82, tw * 2 + 2, 0.8); g.globalAlpha = 1;
-  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(cx - tw - 1, topY + TL * 0.62 + 1.35, tw * 2 + 2, 0.7);
+  const band = (y: number, h: number, col: string): void => {   // pas wygięty zgodnie z krzywizną tułowia
+    g.fillStyle = col; g.beginPath(); g.moveTo(cx - tw - 2, y); g.quadraticCurveTo(cx, y + 1.4, cx + tw + 2, y); g.lineTo(cx + tw + 2, y + h); g.quadraticCurveTo(cx, y + h + 1.4, cx - tw - 2, y + h); g.closePath(); g.fill();
+  };
+  band(topY + TL * 0.62 + 1.2, 0.8, 'rgba(37,26,49,0.22)');
+  band(topY + TL * 0.62, 1.35, P.refl); band(topY + TL * 0.82, 0.8, P.refl);
+  g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.ellipse(cx + tw * 0.42, topY + TL * 0.3, 0.9, TL * 0.2, 0, 0, 7); g.fill();   // połysk materiału
   // pas i klamra
   g.fillStyle = '#2f2a3a'; g.fillRect(cx - tw - 1, hipY - 1.7, tw * 2 + 2, 1.7);
   g.fillStyle = P.trim; g.fillRect(cx - 0.2, hipY - 1.7, M ? 3.2 : 1.8, 1.5); if (M) { g.fillStyle = '#2f2a3a'; g.beginPath(); g.moveTo(cx + 1.7, hipY - 1.6); g.lineTo(cx + 0.6, hipY - 0.7); g.lineTo(cx + 1.4, hipY - 0.7); g.lineTo(cx + 0.9, hipY - 0.1); g.lineTo(cx + 2.4, hipY - 1.0); g.lineTo(cx + 1.6, hipY - 1.0); g.closePath(); g.fill(); }

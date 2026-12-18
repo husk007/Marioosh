@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist'), out = join(root, 'e2e', 'out');
 if (!existsSync(join(dist, 'index.html'))) { console.error('Brak dist/ — uruchom: npm run build'); process.exit(2); }
 mkdirSync(out, { recursive: true });
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   const f = join(dist, p); if (!f.startsWith(dist) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404); res.end(); return; }
@@ -74,6 +74,30 @@ for (const lang of ['pl', 'en', 'zh', 'es', 'sw', 'ar']) {
   }
   await ctx.close();
 }
+// galeria światów (tryb testera ?debug=1 + __play): po zrzucie na świat, w tym ciemny W6; arabski HUD z miernikiem kamienia; wariant „ograniczenie błysków”
+async function gallery(tag, settings, levels, prep) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`[${tag}] ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`[${tag}] ${m.text()}`); });
+  await page.addInitScript((x) => { try { localStorage.setItem('marioosh.settings.v1', JSON.stringify({ v: 1, lang: 'en', ...x })); } catch { /* */ } }, settings);
+  await page.goto(base + '?debug=1'); await page.waitForFunction(() => window.__play, null, { timeout: 15000 });
+  for (const id of levels) {
+    await page.evaluate((id) => window.__play(id), id); await page.waitForTimeout(1500);
+    await page.keyboard.down('ArrowRight'); for (let i = 0; i < 3; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(380); } await page.keyboard.up('ArrowRight');
+    const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else r(n); }; requestAnimationFrame(f); }));
+    if (prep) { await page.evaluate(prep); await page.waitForTimeout(120); }
+    await page.screenshot({ path: join(out, `${tag}-${id}.png`) });
+    const colors = await distinctColors(page);
+    check((await scene(page)) === 'PlayScene' && colors > 20, `${tag} ${id}: plansza rysuje obraz (${colors} kolorów, ~${fps} FPS)`);
+  }
+  await ctx.close();
+}
+await gallery('world', {}, ['W0', 'W1-L1', 'W2-L1', 'W3-L1', 'W4-L1', 'W5-L1', 'W6-L1', 'W7-L1', 'W8-L1']);
+// petrify 70% → kamienna nakładka na postaci i czerwony pasek z progami; arabski układ RTL
+await gallery('ar', { lang: 'ar' }, ['W5-L2'], () => { const p = window.__app.scene.world.players[0]; p.petrify = 70; p.petDelay = 99; });
+await gallery('calm', { reduceFlashes: true, reduceShake: true }, ['W6-L1', 'W1-L2'], () => { const p = window.__app.scene.world.players[0]; p.petrify = 40; p.petDelay = 99; });
+
 await browser.close(); server.close();
 check(errors.length === 0, `brak błędów w konsoli (${errors.length})`);
 for (const e of errors.slice(0, 10)) console.log('  ', e);

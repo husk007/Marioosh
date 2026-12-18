@@ -21,7 +21,7 @@ Własna przeglądarka dla e2e: `PW_CHROMIUM=/ścieżka/do/chrome npm run test:e2
 | `tests/traversal.test.ts` | wspinaczka, szybowanie, odbicie od ściany, łapanie krawędzi, uderzenie w ziemię, sprężyny |
 | `tests/tower.test.ts` | wieża W6-L2: każdy etap (schody/kratka/sprężyna) i wejście na szczyt dla obu braci |
 | `tests/hints.test.ts` | podpowiedzi do mechanik: klucze istnieją w 6 językach, pierwszy poziom uczy każdej mechaniki raz |
-| `e2e/smoke.mjs` | build w Chromium: tytuł w 6 językach (obraz niepusty), przejście menu → sloty → tryb → intro → mapa → gra, kilka sekund biegu, brak błędów w konsoli |
+| `e2e/smoke.mjs` | build w Chromium: tytuł w 6 językach (obraz niepusty), przejście menu → sloty → tryb → intro → mapa → gra, kilka sekund biegu; galeria 9 światów przez `?debug=1` + `__play` (zrzuty `world-*.png`, FPS w logu), HUD po arabsku z miernikiem kamienia (`ar-*.png`), wariant „ograniczenie błysków/wstrząsów” (`calm-*.png`); brak błędów w konsoli |
 
 ## Bot osiągalności i jego granice
 Bot (`tests/bot.ts`) steruje prawdziwym `World` (tryb „god”): biegnie, skacze, wspina się po kratkach, odbija od sprężyn, pływa, włącza przełączniki, używa przewodów, a w zagadce W8-L2 wybiera właściwy przewód. Uruchamiany jest osobno dla Marioosha i Dariooosha (trasa główna musi być przejezdna dla każdego z nich). Przechodzi **wszystkie poziomy w trybie biegu/wody/bossa (31)**; wieża W6-L2 ma osobne testy etapów (`tests/tower.test.ts`).

@@ -14,11 +14,15 @@ Kompromis: Canvas 2D/WebView ma niższy sufit wydajności niż silnik natywny; p
 main.ts → App (pętla, skalowanie, nakładka dotykowa, przełączanie scen)
   ├─ engine/   input.ts (klawiatura/pad/dotyk, bufor zboczy) · gfx.ts (Canvas, tekst, RTL, wrap)
   │            audio.ts (synteza WebAudio: muzyka + SFX) · i18n.ts · settings.ts · storage.ts · rng.ts
+  │            particles.ts (pula cząsteczek, tylko wizualna) · lighting.ts (lightmapa ciemnych sal / Nocnej Zmiany)
   ├─ scenes/   title · menus (sloty, tryb, ustawienia, klawisze, dziennik) · map · story · gameover · play (HUD)
   └─ game/     world.ts (stan i reguły) · worldDraw.ts (rysowanie) · entities.ts · enemies.ts · bosses.ts
+               fxDraw.ts (juice braci: squash & stretch, przechył, smuga klucza, skamienienie; emisja cząsteczek)
+               propsDraw.ts (sprężyny, taśmy, kruszące się bloki, woda, kable, platformy, opakowania)
                physics.ts (AABB, kafelki, platformy jednostronne) · movement.ts (tabela z GDD B)
                levelgen.ts (generator z blueprintu JSON) · levels.ts · session.ts · save.ts · constants.ts
   sprites/art.ts   hybrydowy renderer: pliki SVG HD przez sprites/hd.ts + proceduralne fallbacki
+  sprites/autotile.ts  warstwowy autotiling terenu (czapa / boki / narożniki / spód, 8 stylów planet), chunki 8×8 w LRU
 ```
 Zależności idą tylko w dół: `game/*` nie zna DOM-u; audio jest wstrzykiwane (`AudioEngine`), więc testy używają atrapy.
 
@@ -40,3 +44,10 @@ Zależności idą tylko w dół: `game/*` nie zna DOM-u; audio jest wstrzykiwane
 Hybrydowy rendering HD: `src/sprites/hd.ts` asynchronicznie wczytuje SVG z `public/art/hd/` i rasteruje je do offscreen-canvasów 2× (tła) lub 4× (wrogowie), bez zmiany fizyki i wymiarów świata. Pozostałe sprite'y są tworzone proceduralnie i służą także jako fallback, jeśli obraz SVG się nie załaduje. Muzyka i SFX są syntezowane w WebAudio. Eksport podglądowy PNG: `node tools/art-export.mjs` → `docs/art/` (nie zawiera jeszcze wszystkich nowych SVG).
 
 Nowy kierunek: gładka grafika ilustracyjna 2D HD, bez pixel artu. Wstępny zestaw opisano w `docs/art/HD_ASSET_PACK_WAVE1.md`.
+
+## Warstwa wizualna
+- **Teren:** `sprites/autotile.ts` buduje przy wejściu do poziomu kawałki kafli (maska 4-bitowa odsłoniętych boków × 4 warianty) na ukrytych kanwach, a świat składa z nich chunki 8×8 kafli (cache LRU, przebudowa tylko po zmianie kafli, np. rozbiciu posadzki). Elementy dynamiczne (sprężyny, taśmy, kruszące się bloki, bramy, kolce) rysuje co klatkę `game/propsDraw.ts`.
+- **Cząsteczki i światło** są czysto wizualne (`Math.random`, stan poza `World`), więc nie wpływają na determinizm generatora ani fizykę. `fxDraw.updateFx` jedynie obserwuje zmiany stanu graczy i kafli.
+- **Ustawienia dostępności:** każdy nowy błysk, pulsowanie, migotanie i wstrząs sprawdza `reduceFlashes` / `reduceShake` (`calmOf(w)`): przy ograniczeniu efekty są statyczne lub stonowane.
+- **QA:** `?vecHero=1` wymusza wektorowy fallback braci (`sprites/hero.ts`) zamiast grafik WebP.
+

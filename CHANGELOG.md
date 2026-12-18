@@ -1,5 +1,14 @@
 # Zmiany
 
+## Niewydane — odświeżenie grafiki
+- **Teren bez „prototypowych” prostokątów:** warstwowy autotiling (osobna czapa, boki, zaokrąglone narożniki i spód) z detalami każdej planety — trawa i korzenie, mech i pnącza, algi, piaskowiec, blachy z nitami, kratownice, cegła z dachem, bazalt z obsydianem; delikatne światło na górnej krawędzi, bezszwowe stoki. Kafle prerenderowane do chunków (`drawImage`), bez spadku FPS.
+- **Obiekty specjalne:** kruszące się platformy z pęknięciami i pyłem, taśmy z obracającymi się rolkami i strzałkami, woda z falą, refleksami i kaustykami, sprężyny z animacją, plecione kable z wtyczką i wędrującym impulsem światła, butelki i puszki z kołysaniem i błyskiem (złota puszka z aureolą cząsteczek).
+- **Bracia — „juice”:** squash & stretch przy skoku i lądowaniu, przechył w biegu, smuga klucza, iskry przy uderzeniu Marioosha w pękniętą posadzkę; skamienienie z nakładką pękającego kamienia od 35% i 65% oraz pełny posąg w trybie co-op. Wektorowy fallback braci (krzywe Béziera, cel-shading, wspólny kontur).
+- **Światło i głębia:** lightmapa ciemnych sal i Nocnej Zmiany z miękkimi gradientami i kolorowym blaskiem; paralaksa z mgłą powietrzną, by postacie i pociski odcinały się od tła.
+- **Cząsteczki:** kurz w biegu i przy ślizgu po ścianie, krople przy zanurzeniu i zrywie, iskry cewki, gruz przy rozbiciu posadzki.
+- **Dostępność:** wszystkie nowe błyski, pulsowania i wstrząsy respektują ustawienie „ograniczenie błysków/wstrząsów”. HUD: miernik kamienia z progami 35/65, poprawny w układzie RTL (arabski).
+- Fizyka, hitboxy i determinizm generatora bez zmian (`npm run check`: 417 testów).
+
 ## 0.3.0 — przebudowa pionowa („Sonic / Rayman”)
 - **Płaski bieg w prawo zastąpiono wysokimi poziomami z ruchem w górę i w dół.** Wszystkie 32 poziomy zaprojektowano od nowa nowym generatorem (`levelgen2.ts`): zbocza 45° i 26°, rozpęd i skocznie, wspinaczka po kratkach i linach, sprężyny, zrzuty i zjazdy, lód/olej/piasek, trasy górne.
 - **Nowa fizyka braci:** szybowanie, ślizg po ścianie, łapanie krawędzi, toczenie, pływanie w 8 kierunkach, pionowa kamera. Marioosh: uderzenie w ziemię (rozbija pęknięte posadzki), kratka męczy go po ok. 3 s. Darioosh: odbicie od ściany, dłuższe szybowanie, kratka bez limitu.

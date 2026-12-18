@@ -335,17 +335,23 @@ function makeSlope(world: number, P: WorldPieces, tt: number, v: number, exposed
   const depth = S.cap === 'sand' ? 5.5 : S.cap === 'obsidian' ? 5 : 7;
   const surf = (x: number) => ya + ((yb - ya) * x) / TILE;
   // czapa wzdłuż stoku
-  g.save(); g.beginPath(); g.rect(0, -M, TILE, TILE + M); g.clip();
-  const shape = () => { g.beginPath(); g.moveTo(-0.5, surf(-0.5)); g.lineTo(TILE + 0.5, surf(TILE + 0.5)); for (let x = TILE + 0.5; x >= -0.5; x -= 2) g.lineTo(x, surf(x) + depth / Math.cos(ang) + (S.organic ? Math.abs(Math.sin((x / TILE) * Math.PI * 4)) * 1.2 : 0)); g.closePath(); };
+  // czapa może zejść poniżej kafla (do litego kafla pod stokiem) — inaczej w narożu powstaje „schodek”
+  g.save(); g.beginPath(); g.rect(0, -M, TILE, TILE + 2 * M); g.clip();
+  const shape = () => { g.beginPath(); g.moveTo(-0.5, surf(-0.5)); g.lineTo(TILE + 0.5, surf(TILE + 0.5)); for (let i = 0; i <= 17; i++) { const x = TILE + 0.5 - i * ((TILE + 1) / 17); g.lineTo(x, surf(x) + depth / Math.cos(ang) + (S.organic ? Math.abs(Math.sin((x / TILE) * Math.PI * 4)) * 1.2 : 0)); } g.closePath(); };
   g.save(); g.translate(0, 1.6); shape(); g.fillStyle = 'rgba(20,10,30,0.26)'; g.fill(); g.restore();
-  shape(); g.fillStyle = vgrad(g, Math.min(ya, yb), Math.max(ya, yb) + depth + 2, shade(col, 1.3), col, shade(col, 0.72)); g.fill();
+  { // gradient prostopadły do stoku — niezmienny wzdłuż powierzchni, więc sąsiednie kafle stoku łączą się bez szwu
+    const mx = TILE / 2, my = surf(mx), nx = -Math.sin(ang), ny = Math.cos(ang);
+    const gr = g.createLinearGradient(mx, my, mx + nx * (depth + 1), my + ny * (depth + 1));
+    gr.addColorStop(0, shade(col, 1.3)); gr.addColorStop(0.5, col); gr.addColorStop(1, shade(col, 0.72));
+    shape(); g.fillStyle = gr; g.fill();
+  }
   shape(); g.strokeStyle = INK; g.lineWidth = 0.55; g.globalAlpha = 0.6; g.stroke(); g.globalAlpha = 1;
-  g.beginPath(); g.moveTo(-0.5, surf(-0.5)); g.lineTo(TILE + 0.5, surf(TILE + 0.5)); g.strokeStyle = INK; g.lineWidth = 1.15; g.stroke();
-  g.beginPath(); g.moveTo(0, surf(0) + 1.05); g.lineTo(TILE, surf(TILE) + 1.05); g.strokeStyle = shade(col, 1.55); g.globalAlpha = 0.85; g.lineWidth = 0.7; g.stroke(); g.globalAlpha = 1;
   if (S.cap === 'grass' || S.cap === 'moss' || S.cap === 'algae') {
     const rng = new Rng(`slope3:${world}:${tt}:${v}`);
     for (let i = 0; i < 8; i++) { const x = 1.5 + i * 3.8 + rng.range(-0.8, 0.8), y = surf(x), h = rng.range(2, 4.2), lean = rng.range(-1.2, 1.2); g.fillStyle = shade(col, rng.range(0.95, 1.3)); g.beginPath(); g.moveTo(x - 1.1, y + 0.6); g.quadraticCurveTo(x + lean * 0.3, y - h * 0.5, x + lean, y - h); g.quadraticCurveTo(x + 0.2, y - h * 0.45, x + 1.1, y + 0.6); g.closePath(); g.fill(); }
   }
+  g.beginPath(); g.moveTo(-0.5, surf(-0.5)); g.lineTo(TILE + 0.5, surf(TILE + 0.5)); g.strokeStyle = INK; g.lineWidth = 1.15; g.stroke();
+  g.beginPath(); g.moveTo(0, surf(0) + 1.05); g.lineTo(TILE, surf(TILE) + 1.05); g.strokeStyle = shade(col, 1.55); g.globalAlpha = 0.85; g.lineWidth = 0.7; g.stroke(); g.globalAlpha = 1;
   g.restore();
   // odsłonięta pionowa ściana na wyższym końcu (szczyt bez sąsiada)
   if (exposedSide) { const hx = yb < ya ? TILE : 0, hy = Math.min(ya, yb); g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, TILE); g.strokeStyle = INK; g.lineWidth = 1.15; g.stroke(); }

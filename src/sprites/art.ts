@@ -29,8 +29,10 @@ const SKIN = '#f2c29b';
 
 // --------------------------------------------------------------------------- bohaterowie (patrz hero.ts)
 export { HERO_W, HERO_H, type HeroFrame } from './hero';
+/** `?vecHero=1` wymusza wektorowy fallback braci (QA bez grafik WebP) */
+const VEC_HERO = typeof location !== 'undefined' && /[?&]vecHero=1\b/.test(location.search);
 export function heroSprite(brother: 'M' | 'D', frame: HeroFrame, big: boolean, night = false): Img {
-  return genHero(brother, frame, big, night) ?? memo(`hero:${brother}:${frame}:${big ? 1 : 0}:${night ? 1 : 0}`, () => drawHero(brother, frame, big, night));
+  return (VEC_HERO ? undefined : genHero(brother, frame, big, night)) ?? memo(`hero:${brother}:${frame}:${big ? 1 : 0}:${night ? 1 : 0}`, () => drawHero(brother, frame, big, night));
 }
 
 // --------------------------------------------------------------------------- towarzysz (Bateria-Sprzężenie → latająca żarówka)

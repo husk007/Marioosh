@@ -133,6 +133,30 @@ export class PlayScene implements Scene {
   }
 
   // ------------------------------------------------------------------ HUD
+  /** miernik skamienienia: etykieta + pasek z progami 35/65 (nakładki kamienia); w RTL grupa jest lustrzana (etykieta po prawej, pasek rośnie w lewo) */
+  private drawPetrify(g: Gfx, x: number, v: number): void {
+    const ctx = g.ctx, rtl = g.font.rtl, label = t('hud.petrify');
+    const lw = Math.min(46, Math.ceil(g.measure(label, 6))), BW = 56, BH = 5, gap = 4, y = 21;
+    const bx = rtl ? x : x + lw + gap;                          // pasek
+    const tx = rtl ? x + BW + gap + lw : x;                     // etykieta (krawędź startowa w kierunku czytania)
+    g.text(label, tx, 19, { size: 6, color: v >= 65 ? '#ffb0a0' : '#c8c8d8', shadow: null, align: rtl ? 'right' : 'left' });
+    const k = Math.max(0, Math.min(1, v / 100)), fw = BW * k;
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(bx - 0.5, y - 0.5, BW + 1, BH + 1, 2); ctx.fillStyle = '#251a31'; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx, y, BW, BH, 1.6); ctx.fillStyle = '#2a2c3a'; ctx.fill(); ctx.clip();
+    const gr = ctx.createLinearGradient(0, y, 0, y + BH);
+    if (v >= 65) { gr.addColorStop(0, '#ff8a6a'); gr.addColorStop(1, '#b8261e'); } else if (v >= 35) { gr.addColorStop(0, '#e6e2d8'); gr.addColorStop(1, '#8c8578'); } else { gr.addColorStop(0, '#d0d4e0'); gr.addColorStop(1, '#7c8296'); }
+    ctx.fillStyle = gr; ctx.fillRect(rtl ? bx + BW - fw : bx, y, fw, BH);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx, y, BW, 1);
+    // pulsowanie ostrzegawcze przy ≥65% — wyłączone przy ograniczeniu błysków
+    if (v >= 65 && !this.world.opts.settings.reduceFlashes) { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(this.world.time * 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(rtl ? bx + BW - fw : bx, y, fw, BH); ctx.globalAlpha = 1; }
+    ctx.restore();
+    for (const th of [35, 65]) {                                  // progi nakładek kamienia
+      const tx2 = Math.round(rtl ? bx + BW - (BW * th) / 100 : bx + (BW * th) / 100);
+      g.srect(tx2, y - 1, 1, BH + 2, v >= th ? '#251a31' : '#f4f1ea', 0.9);
+    }
+  }
+
   private drawHud(app: App, g: Gfx): void {
     const w = this.world; const s = app.session!; const ctx = g.ctx;
     { const hg = ctx.createLinearGradient(0, 0, 0, 30); hg.addColorStop(0, 'rgba(10,8,24,0.78)'); hg.addColorStop(1, 'rgba(10,8,24,0.42)'); ctx.fillStyle = hg; ctx.fillRect(0, 0, VW, 30); g.srect(0, 30, VW, 1, '#ffffff', 0.18); g.srect(0, 31, VW, 1, '#000000', 0.25); }
@@ -147,7 +171,7 @@ export class PlayScene implements Scene {
       for (const [k, v, max] of [['magnet', U.magnet, 20], ['extender', U.extender, 15], ['gloves', U.gloves, 12], ['star', U.star, 12]] as const) {
         if (v > 0) { ctx.drawImage(itemSprite(k), ix, 4, 14, 14); g.srect(ix, 20, 14 * (v / max), 2, '#ffd23f'); ix += 17; }
       }
-      if (p.petrify > 0) { g.text(t('hud.petrify'), x, 20, { size: 6, color: '#c8c8d8', shadow: null }); g.srect(x + 40, 21, 60, 5, '#2a2c3a'); g.srect(x + 40, 21, 60 * (p.petrify / 100), 5, p.petrify >= 65 ? '#e0443a' : '#c8c8d8'); }
+      if (p.petrify > 0) this.drawPetrify(g, x, p.petrify);
     });
     // czas
     const tl = Math.max(0, Math.ceil(w.timeLeft));

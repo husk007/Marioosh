@@ -230,7 +230,7 @@ function drawLighting(w: World, g: Gfx, dark: boolean): void {
   const flick = (seed: number) => (calm ? 0 : Math.sin(t * 7 + seed) * 0.04 + Math.sin(t * 13.3 + seed * 2) * 0.03);
   L.begin();
   for (const p of w.players) if (!p.dead) {
-    const b = p.mv.body; L.add(cx(b.x + b.w / 2), cy(b.y + b.h / 2), dark ? 115 : 80, 0.95);
+    const b = p.mv.body; L.add(cx(b.x + b.w / 2), cy(b.y + b.h / 2), dark ? 128 : 84, 0.95);
     if (p.upg[p.brother].coil) L.add(cx(b.x + b.w / 2), cy(b.y - 2), 42, 0.8, '#7fd6ff');
   }
   for (const l of rt.lanterns) if (l.lit) L.add(cx(l.x), cy(l.y - 14), 150 * (1 + flick(l.x)), 1, '#ffd98a');
@@ -245,7 +245,7 @@ function drawLighting(w: World, g: Gfx, dark: boolean): void {
     L.add(cx(pu.x), cy(pu.y), 30, calm ? 0.4 : 0.7, pu.col);
   }
   for (const b of w.beams) if (!b.warn) L.add(cx(b.dir > 0 ? b.x + b.len / 2 : b.x - b.len / 2), cy(b.y), Math.min(160, b.len / 2 + 30), 0.7, b.owner === -2 ? '#7fd6ff' : '#c8a0ff');
-  L.apply(g.ctx, dark ? 'rgba(4,6,20,0.9)' : 'rgba(10,16,52,0.42)', calm ? 0.3 : dark ? 0.75 : 0.55);
+  L.apply(g.ctx, dark ? 'rgba(4,6,20,0.85)' : 'rgba(10,16,52,0.42)', calm ? 0.3 : dark ? 0.75 : 0.55);
 }
 
 
