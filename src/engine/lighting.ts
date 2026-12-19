@@ -51,7 +51,7 @@ export class Lightmap {
     for (const L of this.lights) { g.globalAlpha = Math.min(1, L.a); g.drawImage(white, (L.x - L.r) * RES, (L.y - L.r) * RES, L.r * 2 * RES, L.r * 2 * RES); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     const prevS = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';   // miękki gradient — dwuliniowe skalowanie wystarcza i jest tanie
     ctx.drawImage(this.c, 0, 0, this.vw, this.vh);
     if (glow > 0) {
       const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';

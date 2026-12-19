@@ -7,6 +7,7 @@
 - **Światło i głębia:** lightmapa ciemnych sal i Nocnej Zmiany z miękkimi gradientami i kolorowym blaskiem; paralaksa z mgłą powietrzną, by postacie i pociski odcinały się od tła.
 - **Cząsteczki:** kurz w biegu i przy ślizgu po ścianie, krople przy zanurzeniu i zrywie, iskry cewki, gruz przy rozbiciu posadzki.
 - **Dostępność:** wszystkie nowe błyski, pulsowania i wstrząsy respektują ustawienie „ograniczenie błysków/wstrząsów”. HUD: miernik kamienia z progami 35/65, poprawny w układzie RTL (arabski).
+- **Wydajność:** tło planety, chmury i warstwy paralaksy są skalowane raz do rozdzielczości ekranu i tylko kopiowane w każdej klatce (bez kosztownego resamplingu) — stałe 60 FPS we wszystkich światach, mniej rysowanych pikseli na klatkę niż przed odświeżeniem.
 - Fizyka, hitboxy i determinizm generatora bez zmian (`npm run check`: 417 testów).
 
 ## 0.3.0 — przebudowa pionowa („Sonic / Rayman”)

@@ -1,5 +1,5 @@
 /** Rysowanie świata gry (bez HUD). Wszystkie współrzędne w px świata, kamera w gfx.camX/camY. */
-import { Gfx, Img, hiCanvas, lh, lw, shade, tinted } from '../engine/gfx';
+import { Gfx, Img, hiCanvas, lh, lw, makeCanvas, shade, tinted } from '../engine/gfx';
 import { Lightmap, glowAt } from '../engine/lighting';
 import { WORLDS } from '../data/worlds';
 import { hdBackground } from '../sprites/hd';
@@ -82,31 +82,51 @@ let lightmap: Lightmap | null = null;
 const warmed = new WeakSet<RoomRT>();
 
 // ---------------------------------------------------------------- tło: obraz planety, chmury, paralaksa, mgiełka
+/**
+ * Warstwy tła skalowane raz do rozdzielczości ekranu (wysoka jakość), a w każdej klatce tylko kopiowane 1:1
+ * na pozycje wyrównane do pikseli urządzenia — bez kosztownego resamplingu (renderowanie programowe trzymało ok. 45 FPS).
+ */
+const prescaledCache = new WeakMap<object, { tag: string; c: HTMLCanvasElement }>();
+function prescaled(key: object, tag: string, w: number, h: number, s: number, paint: (c: CanvasRenderingContext2D) => void): HTMLCanvasElement {
+  const t = `${tag}|${w}|${h}|${s}`; const hit = prescaledCache.get(key);
+  if (hit && hit.tag === t) return hit.c;
+  const c = makeCanvas(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s))) as HTMLCanvasElement;
+  const x = c.getContext('2d')!; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.scale(c.width / w, c.height / h); paint(x);
+  prescaledCache.set(key, { tag: t, c }); return c;
+}
+function blit(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, w: number, h: number, s: number): void {
+  ctx.drawImage(c, Math.round(x * s) / s, Math.round(y * s) / s, w, h);
+}
 function drawBackground(w: World, g: Gfx): void {
-  const ctx = g.ctx; const room = w.rt.room; const theme = WORLDS[room.world] ?? WORLDS[1];
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  // daleki plan: obraz planety z lekką paralaksą (ograniczoną — bez odsłaniania brzegów)
+  const ctx = g.ctx; const room = w.rt.room; const theme = WORLDS[room.world] ?? WORLDS[1]; const s = g.scale;
+  ctx.imageSmoothingEnabled = false;
+  // daleki plan: obraz planety z lekką paralaksą (ograniczoną — bez odsłaniania brzegów) + wtopiona mgiełka perspektywy powietrznej
   const bg = hdBackground(room.world) ?? skyImage(room.world, room.dark);
-  const zoom = 1.06, ex = VW * (zoom - 1), ey = VH * (zoom - 1);
+  const zoom = 1.06, BW = VW * zoom, BH = VH * zoom, ex = BW - VW, ey = BH - VH;
   const fx = Math.max(0, Math.min(1, g.camX / Math.max(1, room.w * TILE - VW))), fy = Math.max(0, Math.min(1, g.camY / Math.max(1, room.h * TILE - VH)));
-  ctx.drawImage(bg, -fx * ex, -fy * ey, VW * zoom, VH * zoom);
+  const far = prescaled(bg, `bg:${room.dark ? 1 : 0}:${theme.sky2}`, BW, BH, s, (c) => {
+    c.drawImage(bg, 0, 0, BW, BH);
+    // mgiełka oddzielająca tło od pierwszego planu (postacie i pociski zawsze czytelne); przesunięcie paralaksy ≤ 6% — niezauważalne
+    const haze = c.createLinearGradient(0, 0, 0, BH); const hz = room.dark ? 'rgba(6,8,24,' : `rgba(${hexRgb(theme.sky2)},`;
+    haze.addColorStop(0, hz + (room.dark ? '0.10)' : '0.06)')); haze.addColorStop(0.55, hz + (room.dark ? '0.18)' : '0.16)')); haze.addColorStop(1, hz + (room.dark ? '0.28)' : '0.30)'));
+    c.fillStyle = haze; c.fillRect(0, 0, BW, BH);
+  });
+  blit(ctx, far, -fx * ex, -fy * ey, BW, BH, s);
   const clouds = cloudLayer(room.world);
-  if (clouds && !room.dark) { const cw = lw(clouds); const ox = -((g.camX * 0.05 + w.time * 4) % cw + cw) % cw; for (const dx of [0, cw]) ctx.drawImage(clouds, ox + dx, 10, cw, lh(clouds)); }
-  // trzy warstwy paralaksy z ułamkowym przesunięciem (płynny ruch) i rosnącym zamgleniem w głąb
+  if (clouds && !room.dark) {
+    const cw = lw(clouds), ch = lh(clouds); const cc = prescaled(clouds, 'cl', cw, ch, s, (c) => c.drawImage(clouds, 0, 0, cw, ch));
+    const ox = -((g.camX * 0.05 + w.time * 4) % cw + cw) % cw; for (const dx of [0, cw]) if (ox + dx < VW) blit(ctx, cc, ox + dx, 10, cw, ch, s);
+  }
+  // trzy warstwy paralaksy z płynnym (subpikselowym względem świata) przesunięciem
   const parF = [0.12, 0.25, 0.45];
   for (let l = 0; l < 3; l++) {
-    const img = parallaxLayer(room.world, l as 0 | 1 | 2);
+    const img = parallaxLayer(room.world, l as 0 | 1 | 2); const ih = lh(img);
+    const pc = prescaled(img, 'px', VW, ih, s, (c) => c.drawImage(img, 0, 0, VW, ih));
     const ox = -((g.camX * parF[l]) % 640 + 640) % 640; const oy = -(g.camY * 0.12 * (l + 1)) / 3 - 6;
     ctx.globalAlpha = room.dark ? 0.55 : 0.9;
-    const ih = lh(img); for (const dx of [-640, 0, 640]) ctx.drawImage(img, ox + dx, oy, VW, ih);
+    for (const dx of [0, 640]) if (ox + dx < VW && ox + dx + VW > 0) blit(ctx, pc, ox + dx, oy, VW, ih, s);
     ctx.globalAlpha = 1;
   }
-  // perspektywa powietrzna: mgiełka oddzielająca tło od pierwszego planu (postacie i pociski zawsze czytelne)
-  const haze = ctx.createLinearGradient(0, 0, 0, VH);
-  const hz = room.dark ? 'rgba(6,8,24,' : `rgba(${hexRgb(theme.sky2)},`;
-  haze.addColorStop(0, hz + (room.dark ? '0.10)' : '0.06)')); haze.addColorStop(0.55, hz + (room.dark ? '0.18)' : '0.16)')); haze.addColorStop(1, hz + (room.dark ? '0.28)' : '0.30)'));
-  ctx.fillStyle = haze; ctx.fillRect(0, 0, VW, VH);
-  ctx.imageSmoothingEnabled = false;
 }
 function hexRgb(h: string): string { const n = parseInt(h.replace('#', ''), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; }
 

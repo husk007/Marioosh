@@ -139,20 +139,7 @@ function paintFill(g: G, t: WorldTheme, S: TerrainStyle, rng: Rng, v: number): v
     }
     case 'scrap': paintScrap(g, rng, v); break;
     case 'factory': paintFactory(g, t, rng, v); break;
-    case 'plant': {
-      // płyty 16×16 z fazą, nitami i przewodem w kanale
-      const plate = '#66636f';
-      for (let py = 0; py < TILE; py += 16) for (let px = 0; px < TILE; px += 16) {
-        g.fillStyle = plate; g.fillRect(px + 0.4, py + 0.4, 15.2, 15.2);
-        g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(px + 0.4, py + 0.4, 15.2, 1.2); g.fillRect(px + 0.4, py + 0.4, 1.2, 15.2);
-        g.fillStyle = 'rgba(20,10,30,0.18)'; g.fillRect(px + 0.4, py + 14.4, 15.2, 1.2); g.fillRect(px + 14.4, py + 0.4, 1.2, 15.2);
-        for (const [bx, by] of [[3, 3], [13, 3], [3, 13], [13, 13]]) rivet(g, px + bx, py + by, plate, 0.75);
-      }
-      if (v === 0) {   // przewód w kanale (okresowy)
-        inkLine(g, () => { g.beginPath(); g.moveTo(-1, 22); for (let x = 0; x <= TILE + 1; x += 2) g.lineTo(x, 22 + Math.sin((x / TILE) * TAU) * 1.6); }, 1.1, '#c8a848', '#f0dc90');
-      }
-      break;
-    }
+    case 'plant': paintPlant(g, rng, v); break;
   }
   if (t.deco === 'city') {
     // cegła: rzędy 8 px, przesunięte o pół cegły
@@ -264,6 +251,22 @@ function paintFactory(g: G, t: WorldTheme, rng: Rng, v: number): void {
   }
   // świecący obwód tylko w wariancie 1
   if (v === 1) { g.strokeStyle = 'rgba(127,232,223,0.6)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(14, 4); g.lineTo(14, 9); g.lineTo(19, 9); g.stroke(); g.fillStyle = '#bff8f2'; g.beginPath(); g.arc(19, 9, 0.8, 0, TAU); g.fill(); }
+}
+
+/** Prądowo: betonowe płyty elektrowni — otwory po ściągach, zacieki, rysy (żółty akcent zostaje na krawędzi czapy) */
+function paintPlant(g: G, rng: Rng, v: number): void {
+  PLATE_LAYOUTS[[3, 0, 1, 2][v & 3]].forEach(([x, y, w, h]) => {
+    const col = shade('#6a6772', rng.range(0.94, 1.06));
+    plateRect(g, x, y, w, h, col, 0.8);
+    g.save(); g.beginPath(); g.rect(x + 0.6, y + 0.6, w - 1.2, h - 1.2); g.clip();
+    // otwory po ściągach szalunku (regularne, jak w prawdziwym betonie)
+    for (const fx of [0.25, 0.75]) for (const fy of [0.3, 0.7]) if (w >= 12 && h >= 10) { const hx = x + w * fx, hy = y + h * fy; g.fillStyle = 'rgba(20,10,30,0.35)'; g.beginPath(); g.arc(hx, hy, 0.75, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.arc(hx + 0.2, hy + 0.3, 0.5, 0, Math.PI); g.fill(); }
+    // zaciek spod górnej krawędzi
+    if (rng.chance(0.5)) { const sx = x + rng.range(2, w - 2), len = rng.range(4, h - 2); const zg = g.createLinearGradient(0, y, 0, y + len); zg.addColorStop(0, 'rgba(30,24,40,0.22)'); zg.addColorStop(1, 'rgba(30,24,40,0)'); g.fillStyle = zg; g.fillRect(sx - 1.2, y, 2.4, len); }
+    // rysa włoskowata
+    if (rng.chance(0.35)) { let cx = x + rng.range(2, w - 2), cy = y + 1; g.strokeStyle = 'rgba(20,10,30,0.3)'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(cx, cy); for (let k = 0; k < 4; k++) { cx += rng.range(-1.5, 1.5); cy += rng.range(1.5, 3); g.lineTo(cx, cy); } g.stroke(); }
+    g.restore();
+  });
 }
 
 // --------------------------------------------------------------------------- czapa (powierzchnia) i spód
@@ -443,8 +446,15 @@ function makeSlope(world: number, P: WorldPieces, tt: number, v: number, exposed
   }
   shape(); g.strokeStyle = INK; g.lineWidth = 0.55; g.globalAlpha = 0.6; g.stroke(); g.globalAlpha = 1;
   if (S.cap === 'grass' || S.cap === 'moss' || S.cap === 'algae') {
-    const rng = new Rng(`slope3:${world}:${tt}:${v}`);
-    for (let i = 0; i < 8; i++) { const x = 1.5 + i * 3.8 + rng.range(-0.8, 0.8), y = surf(x), h = rng.range(2, 4.2), lean = rng.range(-1.2, 1.2); g.fillStyle = shade(col, rng.range(0.95, 1.3)); g.beginPath(); g.moveTo(x - 1.1, y + 0.6); g.quadraticCurveTo(x + lean * 0.3, y - h * 0.5, x + lean, y - h); g.quadraticCurveTo(x + 0.2, y - h * 0.45, x + 1.1, y + 0.6); g.closePath(); g.fill(); }
+    // źdźbła jak na płaskim terenie: tylny ciemniejszy rząd + przedni z konturem
+    const rng = new Rng(`slope4:${world}:${tt}:${v}`);
+    const blade = (x: number, h: number, wdt: number, lean: number, fill: string, stroke: boolean): void => {
+      const y = surf(x); g.fillStyle = fill; g.beginPath(); g.moveTo(x - wdt, y + 0.8); g.quadraticCurveTo(x + lean * 0.3, y - h * 0.5, x + lean, y - h); g.quadraticCurveTo(x + 0.25, y - h * 0.45, x + wdt, y + 0.8); g.closePath(); g.fill();
+      if (stroke) { g.strokeStyle = INK; g.lineWidth = 0.4; g.globalAlpha = 0.55; g.stroke(); g.globalAlpha = 1; }
+    };
+    if (S.cap === 'grass') for (let i = 0; i < 9; i++) blade(2 + (i + rng.range(0.1, 0.9)) * 3.1, rng.range(2.2, 4), 1.5, rng.range(-0.8, 0.8), shade(col, 0.78), false);
+    const n = S.cap === 'moss' ? 8 : S.cap === 'algae' ? 5 : 13;
+    for (let i = 0; i < n; i++) blade(1 + (i + rng.range(0.1, 0.9)) * (30 / n), rng.range(2.6, 5.4), 1.4, rng.range(-1.4, 1.4), S.cap === 'algae' && rng.chance(0.3) ? '#ff8aa0' : shade(col, rng.range(0.95, 1.3)), true);
   }
   g.beginPath(); g.moveTo(-0.5, surf(-0.5)); g.lineTo(TILE + 0.5, surf(TILE + 0.5)); g.strokeStyle = INK; g.lineWidth = 1.15; g.stroke();
   g.beginPath(); g.moveTo(0, surf(0) + 1.05); g.lineTo(TILE, surf(TILE) + 1.05); g.strokeStyle = shade(col, 1.55); g.globalAlpha = 0.85; g.lineWidth = 0.7; g.stroke(); g.globalAlpha = 1;
