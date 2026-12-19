@@ -137,18 +137,18 @@ function paintFill(g: G, t: WorldTheme, S: TerrainStyle, rng: Rng, v: number): v
       } else { const x = rng.range(6, 26), y = rng.range(6, 20); g.strokeStyle = 'rgba(50,28,16,0.4)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2.5, y + 4); g.lineTo(x - 0.5, y + 8); g.moveTo(x + 2.5, y + 4); g.lineTo(x + 5, y + 5.5); g.stroke(); }
       break;
     }
-    case 'scrap': case 'factory': case 'plant': {
-      // płyty 16×16 z fazą, nitami i rdzą/obwodami
-      const plate = t.deco === 'factory' ? '#465a66' : t.deco === 'scrap' ? '#7a7270' : '#66636f';
+    case 'scrap': paintScrap(g, rng, v); break;
+    case 'factory': paintFactory(g, t, rng, v); break;
+    case 'plant': {
+      // płyty 16×16 z fazą, nitami i przewodem w kanale
+      const plate = '#66636f';
       for (let py = 0; py < TILE; py += 16) for (let px = 0; px < TILE; px += 16) {
         g.fillStyle = plate; g.fillRect(px + 0.4, py + 0.4, 15.2, 15.2);
         g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(px + 0.4, py + 0.4, 15.2, 1.2); g.fillRect(px + 0.4, py + 0.4, 1.2, 15.2);
         g.fillStyle = 'rgba(20,10,30,0.18)'; g.fillRect(px + 0.4, py + 14.4, 15.2, 1.2); g.fillRect(px + 14.4, py + 0.4, 1.2, 15.2);
         for (const [bx, by] of [[3, 3], [13, 3], [3, 13], [13, 13]]) rivet(g, px + bx, py + by, plate, 0.75);
-        if (t.deco === 'scrap' && rng.chance(0.55)) { const rx = px + rng.range(4, 12); g.fillStyle = 'rgba(170,85,35,0.32)'; g.beginPath(); g.moveTo(rx - 1.5, py + 4); g.quadraticCurveTo(rx, py + 2, rx + 1.5, py + 4); g.lineTo(rx + 0.6, py + 13); g.lineTo(rx - 0.6, py + 11); g.closePath(); g.fill(); }
       }
-      if (t.deco === 'factory' && v % 2 === 0) { g.strokeStyle = 'rgba(127,232,223,0.55)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, 8); g.lineTo(10, 8); g.lineTo(14, 12); g.lineTo(TILE, 12); g.stroke(); g.fillStyle = '#bff8f2'; g.beginPath(); g.arc(14, 12, 0.9, 0, TAU); g.fill(); }
-      if (t.deco === 'plant' && v === 0) {   // przewód w kanale (okresowy)
+      if (v === 0) {   // przewód w kanale (okresowy)
         inkLine(g, () => { g.beginPath(); g.moveTo(-1, 22); for (let x = 0; x <= TILE + 1; x += 2) g.lineTo(x, 22 + Math.sin((x / TILE) * TAU) * 1.6); }, 1.1, '#c8a848', '#f0dc90');
       }
       break;
@@ -176,10 +176,100 @@ function paintFill(g: G, t: WorldTheme, S: TerrainStyle, rng: Rng, v: number): v
   }
 }
 
+// --------------------------------------------------------------------------- blachy: Złomowisko (W2) i Fermentownia (W7)
+/** układy płyt w kaflu 32×32 (x, y, w, h) — różne podziały, więc szwy nie tworzą regularnej siatki */
+const PLATE_LAYOUTS: [number, number, number, number][][] = [
+  [[0, 0, 32, 32]],
+  [[0, 0, 32, 13], [0, 13, 19, 19], [19, 13, 13, 19]],
+  [[0, 0, 12, 32], [12, 0, 20, 20], [12, 20, 20, 12]],
+  [[0, 0, 21, 12], [21, 0, 11, 12], [0, 12, 32, 20]],
+];
+/** płyta z fazą (cel): jasna krawędź góra/lewo, ciemna dół/prawo, ciemna szczelina wokół */
+function plateRect(g: G, x: number, y: number, w: number, h: number, col: string, r = 1.4): void {
+  const X = x + 0.55, Y = y + 0.55, W = w - 1.1, H = h - 1.1;
+  g.fillStyle = 'rgba(20,10,30,0.5)'; g.fillRect(x, y, w, h);                                   // szczelina
+  g.fillStyle = vgrad(g, Y, Y + H, shade(col, 1.1), col, shade(col, 0.86)); g.beginPath(); g.roundRect(X, Y, W, H, r); g.fill();
+  g.save(); g.beginPath(); g.roundRect(X, Y, W, H, r); g.clip();
+  g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(X, Y, W, 0.9); g.fillRect(X, Y, 0.9, H);
+  g.fillStyle = 'rgba(20,10,30,0.24)'; g.fillRect(X, Y + H - 1, W, 1); g.fillRect(X + W - 1, Y, 1, H);
+  g.restore();
+}
+/** Złomowisko: łaty z blach w różnych kolorach, wgniecenia, rdza spływająca od nitów, spawy i rysy */
+function paintScrap(g: G, rng: Rng, v: number): void {
+  const PAL = ['#7c7472', '#8a6650', '#66727e', '#737a60', '#857a70', '#6e6668'];
+  for (const [x, y, w, h] of PLATE_LAYOUTS[v & 3]) {
+    const col = shade(mix('#787070', PAL[rng.int(0, PAL.length - 1)], 0.55), rng.range(0.93, 1.06));   // łaty różne, ale w jednej tonacji
+    plateRect(g, x, y, w, h, col, 1);
+    g.save(); g.beginPath(); g.rect(x + 0.6, y + 0.6, w - 1.2, h - 1.2); g.clip();
+    // wgniecenie: miękki cień + jasny brzeg od światła z góry
+    if (w * h >= 200 && rng.chance(0.7)) {
+      const dx = x + rng.range(w * 0.3, w * 0.7), dy = y + rng.range(h * 0.3, h * 0.7), rx = rng.range(2.5, Math.min(6, w * 0.3)), ry = rx * rng.range(0.5, 0.8);
+      const dg = g.createRadialGradient(dx, dy - ry * 0.3, 0, dx, dy, rx); dg.addColorStop(0, 'rgba(20,10,30,0.16)'); dg.addColorStop(1, 'rgba(20,10,30,0)');
+      g.fillStyle = dg; g.beginPath(); g.ellipse(dx, dy, rx, ry, 0, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 0.4; g.beginPath(); g.ellipse(dx, dy, rx * 0.85, ry * 0.85, 0, 0.3, Math.PI - 0.3); g.stroke();
+    }
+    // rysy
+    g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 0.35;
+    for (let i = 0, n = rng.int(1, 3); i < n; i++) { const sx = x + rng.range(1, w - 1), sy = y + rng.range(1, h - 1), a = rng.range(-0.6, 0.6), l = rng.range(2, 6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); g.stroke(); }
+    // nity wzdłuż górnej krawędzi (nie w każdym rogu) + zacieki rdzy
+    const nr = Math.max(1, Math.floor((w - 4) / 7));
+    for (let i = 0; i < nr; i++) {
+      const rx = x + 3 + (i * (w - 6)) / Math.max(1, nr - 1 || 1), ry = y + 2.6;
+      if (nr > 1 && rng.chance(0.2)) continue;                                                       // brakujący nit
+      if (rng.chance(0.45)) { const len = rng.range(3, Math.min(10, h - 4)); const rg = g.createLinearGradient(0, ry, 0, ry + len); rg.addColorStop(0, 'rgba(165,78,30,0.55)'); rg.addColorStop(1, 'rgba(165,78,30,0)'); g.fillStyle = rg; g.beginPath(); g.moveTo(rx - 0.9, ry); g.quadraticCurveTo(rx - 0.3, ry + len * 0.6, rx, ry + len); g.quadraticCurveTo(rx + 0.4, ry + len * 0.6, rx + 0.9, ry); g.closePath(); g.fill(); }
+      rivet(g, rx, ry, col, 0.7);
+    }
+    // plama rdzy przy krawędzi
+    if (rng.chance(0.4)) { const px = x + rng.range(1, w - 1), py = y + h - rng.range(1, 3); const rg = g.createRadialGradient(px, py, 0, px, py, 4); rg.addColorStop(0, 'rgba(150,70,28,0.45)'); rg.addColorStop(1, 'rgba(150,70,28,0)'); g.fillStyle = rg; g.fillRect(px - 4, py - 4, 8, 8); }
+    g.restore();
+  }
+  // spaw na jednym ze szwów (wariant 1/3): koraliki ściegu
+  if (v === 1 || v === 3) {
+    const y = v === 1 ? 13 : 12; g.fillStyle = '#9a928a';
+    for (let x = 1; x < 31; x += 1.6) { g.beginPath(); g.ellipse(x, y + Math.sin(x * 1.7) * 0.2, 0.95, 0.65, 0.4, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,0.3)'; for (let x = 1; x < 31; x += 1.6) g.fillRect(x - 0.4, y - 0.5, 0.6, 0.3);
+  }
+}
+/** Fermentownia: duże panele maszynowe — kratki wentylacyjne, kontrolki, pasy ostrzegawcze, rzadko świecący obwód */
+function paintFactory(g: G, t: WorldTheme, rng: Rng, v: number): void {
+  const base = '#4a5e6a';
+  PLATE_LAYOUTS[[0, 2, 3, 1][v & 3]].forEach(([x, y, w, h], i) => {
+    const col = shade(base, rng.range(0.88, 1.1));
+    plateRect(g, x, y, w, h, col, 1.8);
+    for (const [bx, by] of [[x + 2.4, y + 2.4], [x + w - 2.4, y + 2.4], [x + 2.4, y + h - 2.4], [x + w - 2.4, y + h - 2.4]]) {   // śruby z nacięciem
+      rivet(g, bx, by, col, 0.75); g.strokeStyle = 'rgba(20,10,30,0.55)'; g.lineWidth = 0.3; g.beginPath(); g.moveTo(bx - 0.5, by - 0.2); g.lineTo(bx + 0.5, by + 0.2); g.stroke();
+    }
+    const kind = rng.chance(0.45) ? (v + i) % 4 : -1;                                               // detal tylko na części paneli
+    if (kind === 0 && w >= 12 && h >= 10) {                                                          // kratka wentylacyjna
+      const vw = Math.min(16, w - 8), vx = x + (w - vw) / 2, vy = y + h / 2 - 4;
+      g.fillStyle = shade(col, 0.7); g.beginPath(); g.roundRect(vx, vy, vw, 8, 1.2); g.fill();
+      for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(10,8,20,0.65)'; g.beginPath(); g.roundRect(vx + 1.2, vy + 1 + k * 1.75, vw - 2.4, 1, 0.5); g.fill(); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(vx + 1.2, vy + 2 + k * 1.75, vw - 2.4, 0.35); }
+    } else if (kind === 1 && w >= 10) {                                                              // kontrolki
+      const lx = x + w - 6, ly = y + 6;
+      for (const [k, c] of [['0', '#7fe8c8'], ['1', t.accent]] as [string, string][]) { const cx = lx - Number(k) * 3; g.fillStyle = INK; g.beginPath(); g.arc(cx, ly, 1.15, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(cx, ly, 0.8, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(cx - 0.25, ly - 0.25, 0.25, 0, TAU); g.fill(); }
+    } else if (kind === 2 && h >= 10 && w >= 14) {                                                   // pas ostrzegawczy u dołu panelu
+      const by = y + h - 4.6; g.save(); g.beginPath(); g.rect(x + 1.6, by, w - 3.2, 2.4); g.clip();
+      g.fillStyle = '#34363c'; g.fillRect(x, by, w, 2.4); g.fillStyle = '#b8963a'; for (let sx = x - 3; sx < x + w + 3; sx += 3) { g.beginPath(); g.moveTo(sx, by + 2.4); g.lineTo(sx + 1.5, by + 2.4); g.lineTo(sx + 3, by); g.lineTo(sx + 1.5, by); g.closePath(); g.fill(); }
+      g.restore();
+    } else if (kind === 3 && w >= 14) {                                                              // tabliczka znamionowa
+      const px = x + 4, py = y + 4; g.fillStyle = '#9aaab2'; g.beginPath(); g.roundRect(px, py, 7, 3.6, 0.6); g.fill(); g.fillStyle = 'rgba(20,10,30,0.45)'; g.fillRect(px + 1, py + 1, 5, 0.4); g.fillRect(px + 1, py + 2.2, 3.5, 0.4);
+    }
+    // szczotkowany połysk
+    g.save(); g.beginPath(); g.rect(x + 0.6, y + 0.6, w - 1.2, h - 1.2); g.clip(); g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.moveTo(x + w * 0.2, y); g.lineTo(x + w * 0.45, y); g.lineTo(x + w * 0.2, y + h); g.lineTo(x - w * 0.05, y + h); g.closePath(); g.fill(); g.restore();
+  });
+  // rura biegnąca w poprzek (wariant 2) — z kołnierzami na końcach kafla, więc łączy się z sąsiadem
+  if (v === 2) {
+    inkLine(g, () => { g.beginPath(); g.moveTo(-1, 25); g.lineTo(TILE + 1, 25); }, 2.6, '#7c8c96', '#c6d2d8');
+    for (const fx of [1.2, TILE - 1.2]) { g.fillStyle = INK; g.beginPath(); g.roundRect(fx - 1.3, 21.6, 2.6, 6.8, 0.6); g.fill(); g.fillStyle = '#93a3ac'; g.beginPath(); g.roundRect(fx - 0.9, 22, 1.8, 6, 0.5); g.fill(); }
+  }
+  // świecący obwód tylko w wariancie 1
+  if (v === 1) { g.strokeStyle = 'rgba(127,232,223,0.6)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(14, 4); g.lineTo(14, 9); g.lineTo(19, 9); g.stroke(); g.fillStyle = '#bff8f2'; g.beginPath(); g.arc(19, 9, 0.8, 0, TAU); g.fill(); }
+}
+
 // --------------------------------------------------------------------------- czapa (powierzchnia) i spód
 /** dolna krawędź czapy: część wspólna dla wszystkich wariantów + część wariantu zerująca się na brzegach (łączenie bez szwów) */
 function capEdge(S: TerrainStyle, x: number, v: number): number {
-  const depth = S.cap === 'grass' ? 7 : S.cap === 'moss' ? 8.5 : S.cap === 'algae' ? 7 : S.cap === 'sand' ? 5.5 : S.cap === 'obsidian' ? 5 : S.cap === 'roof' ? 6 : 6.5;
+  const depth = S.cap === 'grass' ? 9.5 : S.cap === 'moss' ? 10 : S.cap === 'algae' ? 8.5 : S.cap === 'sand' ? 5.5 : S.cap === 'obsidian' ? 5 : S.cap === 'roof' ? 6 : 6.5;
   if (!S.organic && S.cap !== 'roof') return depth;
   if (S.cap === 'roof') return depth + Math.abs(Math.sin((x / 8) * Math.PI)) * 1.6;              // łuski dachówek
   const scallop = Math.abs(Math.sin((x / TILE) * Math.PI * 4)) * 1.4;                            // zaokrąglone „języki” trawy/mchu
@@ -208,7 +298,7 @@ function paintCap(g: G, t: WorldTheme, S: TerrainStyle, rng: Rng, v: number, L: 
   // cień rzucany przez czapę na korpus (ambient occlusion, twarda krawędź cel)
   g.save(); g.translate(0, 1.6); shape(); g.fillStyle = 'rgba(20,10,30,0.28)'; g.fill(); g.restore();
   shape();
-  g.fillStyle = vgrad(g, 0, 9, hi, col, col, lo); g.fill();
+  g.fillStyle = vgrad(g, 0, S.organic ? 12 : 9, hi, col, col, lo); g.fill();
   // pas cienia na dole czapy (twardy)
   g.save(); shape(); g.clip(); g.fillStyle = 'rgba(20,10,30,0.18)'; g.beginPath(); for (let x = 0; x <= TILE; x += 2) g.lineTo(x, capEdge(S, x, v) - 1.8); g.lineTo(TILE + 2, TILE); g.lineTo(-2, TILE); g.closePath(); g.fill();
   // detale wewnątrz czapy
@@ -238,13 +328,19 @@ function paintCap(g: G, t: WorldTheme, S: TerrainStyle, rng: Rng, v: number, L: 
   g.strokeStyle = shade(col, 1.55); g.globalAlpha = 0.85; g.lineWidth = 0.7; g.beginPath(); g.moveTo(L ? x0 + 2 : 0, 1.05); g.lineTo(R ? x1 - 2 : TILE, 1.05); g.stroke(); g.globalAlpha = 1;
   // elementy ponad krawędzią (źdźbła, liście, kolce)
   if (S.cap === 'grass' || S.cap === 'moss' || S.cap === 'algae') {
-    const n = S.cap === 'moss' ? 7 : S.cap === 'algae' ? 4 : 10;
+    const n = S.cap === 'moss' ? 8 : S.cap === 'algae' ? 5 : 13;
+    // tylny rząd ciemniejszych źdźbeł — gęstsza, „pełniejsza” trawa
+    if (S.cap === 'grass') for (let i = 0; i < 9; i++) {
+      const x = 2 + (i + rng.range(0.1, 0.9)) * ((TILE - 4) / 9), h = rng.range(2.2, 4);
+      if ((!L && x < 2) || (!R && x > TILE - 2)) continue;
+      g.fillStyle = shade(col, 0.78); g.beginPath(); g.moveTo(x - 1.5, 0.8); g.quadraticCurveTo(x, -h * 0.6, x + rng.range(-0.8, 0.8), -h); g.quadraticCurveTo(x + 0.3, -h * 0.4, x + 1.5, 0.8); g.closePath(); g.fill();
+    }
     for (let i = 0; i < n; i++) {
-      const x = 1 + (i + rng.range(0.1, 0.9)) * ((TILE - 2) / n); const h = rng.range(2, S.cap === 'algae' ? 5.5 : 4.6), lean = rng.range(-1.4, 1.4);
+      const x = 1 + (i + rng.range(0.1, 0.9)) * ((TILE - 2) / n); const h = rng.range(2.6, S.cap === 'algae' ? 6 : 5.6), lean = rng.range(-1.4, 1.4);
       if ((!L && x < 1.5) || (!R && x > TILE - 1.5)) continue;
       const bcol = S.cap === 'algae' ? (rng.chance(0.3) ? '#ff8aa0' : shade(col, 1.15)) : shade(col, rng.range(0.95, 1.3));
       g.fillStyle = bcol; g.strokeStyle = INK; g.lineWidth = 0.4;
-      g.beginPath(); g.moveTo(x - 1.1, 0.6); g.quadraticCurveTo(x + lean * 0.3, -h * 0.5, x + lean, -h); g.quadraticCurveTo(x + 0.2, -h * 0.45, x + 1.1, 0.6); g.closePath(); g.fill(); g.globalAlpha = 0.55; g.stroke(); g.globalAlpha = 1;
+      g.beginPath(); g.moveTo(x - 1.4, 0.6); g.quadraticCurveTo(x + lean * 0.3, -h * 0.5, x + lean, -h); g.quadraticCurveTo(x + 0.25, -h * 0.45, x + 1.4, 0.6); g.closePath(); g.fill(); g.globalAlpha = 0.55; g.stroke(); g.globalAlpha = 1;
     }
     if (S.cap === 'grass' && v === 1) for (const [fx, fc] of [[10, t.accent], [21, '#ffffff']] as [number, string][]) {
       g.strokeStyle = '#3a6a30'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(fx, 0.5); g.lineTo(fx, -3.4); g.stroke();
@@ -332,7 +428,7 @@ function makeSlope(world: number, P: WorldPieces, tt: number, v: number, exposed
   g.drawImage(P.fill[v], 0, 0, TILE, TILE);
   g.restore();
   const col = S.capCol, ang = Math.atan2(yb - ya, TILE);
-  const depth = S.cap === 'sand' ? 5.5 : S.cap === 'obsidian' ? 5 : 7;
+  const depth = S.cap === 'sand' ? 5.5 : S.cap === 'obsidian' ? 5 : S.cap === 'grass' ? 9.5 : S.cap === 'moss' ? 10 : S.cap === 'algae' ? 8.5 : 7;
   const surf = (x: number) => ya + ((yb - ya) * x) / TILE;
   // czapa wzdłuż stoku
   // czapa może zejść poniżej kafla (do litego kafla pod stokiem) — inaczej w narożu powstaje „schodek”
