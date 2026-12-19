@@ -1,6 +1,8 @@
 # Zmiany
 
-## Niewydane — odświeżenie grafiki
+## 0.3.1 — odświeżenie grafiki
+Pierwsze publiczne wydanie od 0.2.0 — zawiera też całą przebudowę pionową 0.3.0 (opis niżej), która nie była wydana osobno.
+
 - **Teren bez „prototypowych” prostokątów:** warstwowy autotiling (osobna czapa, boki, zaokrąglone narożniki i spód) z detalami każdej planety — trawa i korzenie, mech i pnącza, algi, piaskowiec, blachy z nitami, kratownice, cegła z dachem, bazalt z obsydianem; delikatne światło na górnej krawędzi, bezszwowe stoki. Kafle prerenderowane do chunków (`drawImage`), bez spadku FPS.
 - **Obiekty specjalne:** kruszące się platformy z pęknięciami i pyłem, taśmy z obracającymi się rolkami i strzałkami, woda z falą, refleksami i kaustykami, sprężyny z animacją, plecione kable z wtyczką i wędrującym impulsem światła, butelki i puszki z kołysaniem i błyskiem (złota puszka z aureolą cząsteczek).
 - **Bracia — „juice”:** squash & stretch przy skoku i lądowaniu, przechył w biegu, smuga klucza, iskry przy uderzeniu Marioosha w pękniętą posadzkę; skamienienie z nakładką pękającego kamienia od 35% i 65% oraz pełny posąg w trybie co-op. Wektorowy fallback braci (krzywe Béziera, cel-shading, wspólny kontur).
