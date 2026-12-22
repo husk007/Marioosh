@@ -48,9 +48,17 @@ export class TitleScene implements Scene {
     g.wrap(t('game.tagline'), 500, 7).forEach((ln, i) => g.text(ln, VW / 2, 92 + i * g.lineH(7), { size: 7, align: 'center', color: '#e8e8f0' }));
     if (!this.armed) g.text(app.input.touchEnabled ? t('press.tap') : t('press.start'), VW / 2, 190, { size: 9, align: 'center', color: '#ffd23f', alpha: 0.5 + 0.5 * Math.sin(this.t * 5) });
     else this.menu.draw(g, VW / 2, 146, 27, 280, 9);
+    drawHusk(g, VW / 2 - 29, VH - 27);
     g.text('v0.3.0', VW - 6, VH - 12, { size: 6, align: 'right', color: '#c8c8d8', shadow: null });
     g.text(t('fs.hint'), 6, VH - 12, { size: 6, color: '#c8c8d8', shadow: null });
   }
+}
+
+const HUSK_SIGN = typeof Path2D === 'undefined' ? null : new Path2D('M 256 28 A 228 228 0 1 0 256 484 A 228 228 0 1 0 256 28 Z M 162 158 L 76 244 Q 64 256 76 268 L 162 354 L 162 316 L 102 256 L 162 196 Z M 350 158 L 436 244 Q 448 256 436 268 L 350 354 L 350 316 L 410 256 L 350 196 Z M 251 82 C 251 142 177 166 177 256 C 177 302 196 330 220 348 L 236 328 C 216 313 203 290 203 256 C 203 176 277 154 277 82 Z M 261 430 C 261 370 335 346 335 256 C 335 210 316 182 292 164 L 276 184 C 296 199 309 222 309 256 C 309 336 235 358 235 430 Z M 260.4 220.3 A 22 36 7 1 1 251.6 291.7 A 22 36 7 1 1 260.4 220.3 Z');
+/** Znak autora (huSk): sygnet i podpis, zasady w AGENTS.md. */
+function drawHusk(g: Gfx, x: number, y: number): void {
+  if (HUSK_SIGN) { const c = g.ctx; c.save(); c.translate(x, y); c.scale(20 / 512, 20 / 512); c.fillStyle = '#fff'; c.fill(HUSK_SIGN, 'evenodd'); c.restore(); }
+  g.text('huSk', x + 26, y + 6, { size: 8, color: '#fff', shadow: null });
 }
 
 export class CreditsScene implements Scene {
@@ -61,6 +69,7 @@ export class CreditsScene implements Scene {
     title(g, t('menu.credits'), 24, 12);
     const lines = g.wrap(t('credits.text'), 520, 7);
     lines.forEach((ln, i) => g.text(ln, VW / 2, 70 + i * g.lineH(7), { size: 7, align: 'center', color: '#e8e8f0' }));
+    drawHusk(g, VW / 2 - 29, VH - 40);
     g.text('◀ ' + t('menu.back'), 10, 10, { size: 8, color: '#c8c8d8' });
   }
 }

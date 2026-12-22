@@ -82,7 +82,7 @@ const pl = {
   'end.s4': 'Darioosh: „Tylko tym razem bierzemy dwa worki na puszki.”',
   'end.tbc': 'TO BE CONTINUED…', 'end.unlock': 'Odblokowano tryb „Nocna Zmiana” i nowe stroje!', 'end.stats': 'Mieszkańcy {r}/96 · Fragmenty {s}/8 · Zapiski {n}/8',
   'journal.title': 'Dziennik', 'journal.planets': 'Planety', 'journal.residents': 'Uwolnieni mieszkańcy', 'journal.shards': 'Fragmenty Kryształu', 'journal.notes': 'Zapiski Scarlet', 'journal.packages': 'Zebrane opakowania', 'journal.deposit': 'Odzyskana kaucja', 'journal.bestiary': 'Bestiariusz', 'journal.unknown': '???', 'journal.secrets': 'Sekrety', 'journal.completion': 'Ukończenie',
-  'credits.text': 'Gra: Erwin Słabuszewski. Kod i grafika proceduralna wygenerowane w repozytorium Marioosh. Fonty: Press Start 2P, Noto Sans SC i Noto Sans Arabic (SIL OFL 1.1). Cała muzyka i dźwięki są syntezowane w locie — oryginalne.',
+  'credits.text': 'Gra: huSk. Kod i grafika proceduralna wygenerowane w repozytorium Marioosh. Fonty: Press Start 2P, Noto Sans SC i Noto Sans Arabic (SIL OFL 1.1). Cała muzyka i dźwięki są syntezowane w locie — oryginalne.',
   'caption.pet': '[klik plastiku]', 'caption.can': '[ping puszki]', 'caption.oneup': '[fanfara życia]', 'caption.beam': '[promień kamienienia]', 'caption.warn': '[ostrzeżenie]', 'caption.petrify': '[dudnienie kamienia]', 'caption.teleport': '[przepływ impulsu]', 'caption.hit': '[trafienie]', 'caption.rock': '[spadający głaz]', 'caption.bossHit': '[boss trafiony]', 'caption.checkpoint': '[punkt kontrolny]', 'caption.free': '[uwolnienie]',
   'touch.hint': 'Sterowanie dotykowe włączone', 'fs.hint': 'F — pełny ekran',
   'coop.p1': 'GRACZ 1', 'coop.p2': 'GRACZ 2', 'solo.switch': 'Zmiana brata',

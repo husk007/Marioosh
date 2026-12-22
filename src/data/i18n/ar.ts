@@ -81,7 +81,7 @@ const ar: Dict = {
   'end.s4': 'داريوش: «لكن هذه المرة نأخذ كيسين للعلب.»',
   'end.tbc': 'يتبع…', 'end.unlock': 'تم فتح وضع «المناوبة الليلية» وأزياء جديدة!', 'end.stats': 'السكان {r}/96 · الشظايا {s}/8 · المذكرات {n}/8',
   'journal.title': 'السجل', 'journal.planets': 'الكواكب', 'journal.residents': 'السكان المحرَّرون', 'journal.shards': 'شظايا البلورة', 'journal.notes': 'مذكرات سكارليت', 'journal.packages': 'العبوات المجموعة', 'journal.deposit': 'التأمين المسترد', 'journal.bestiary': 'موسوعة المخلوقات', 'journal.unknown': '???', 'journal.secrets': 'الأسرار', 'journal.completion': 'نسبة الإنجاز',
-  'credits.text': 'اللعبة: Erwin Słabuszewski. الشيفرة والفن الإجرائي مولَّدان في مستودع Marioosh. الخطوط: Press Start 2P وNoto Sans SC وNoto Sans Arabic (رخصة SIL OFL 1.1). كل الموسيقى والأصوات تُصنَّع لحظيًا وهي أصلية.',
+  'credits.text': 'اللعبة: huSk. الشيفرة والفن الإجرائي مولَّدان في مستودع Marioosh. الخطوط: Press Start 2P وNoto Sans SC وNoto Sans Arabic (رخصة SIL OFL 1.1). كل الموسيقى والأصوات تُصنَّع لحظيًا وهي أصلية.',
   'caption.pet': '[نقرة بلاستيك]', 'caption.can': '[رنين علبة]', 'caption.oneup': '[نفير حياة جديدة]', 'caption.beam': '[شعاع التحجير]', 'caption.warn': '[تحذير]', 'caption.petrify': '[دمدمة الحجر]', 'caption.teleport': '[تدفق نبضة]', 'caption.hit': '[إصابة]', 'caption.rock': '[صخرة ساقطة]', 'caption.bossHit': '[إصابة الزعيم]', 'caption.checkpoint': '[نقطة حفظ]', 'caption.free': '[تحرير ساكن]',
   'touch.hint': 'تم تفعيل التحكم باللمس', 'fs.hint': 'F — ملء الشاشة',
   'coop.p1': 'اللاعب 1', 'coop.p2': 'اللاعب 2', 'solo.switch': 'تبديل الأخ',

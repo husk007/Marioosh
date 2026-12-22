@@ -81,7 +81,7 @@ const en: Dict = {
   'end.s4': 'Darioosh: "Only this time we\'re bringing two sacks for the cans."',
   'end.tbc': 'TO BE CONTINUED…', 'end.unlock': '"Night Shift" mode and new outfits unlocked!', 'end.stats': 'Residents {r}/96 · Shards {s}/8 · Notes {n}/8',
   'journal.title': 'Journal', 'journal.planets': 'Planets', 'journal.residents': 'Residents freed', 'journal.shards': 'Crystal shards', 'journal.notes': 'Scarlet\'s notes', 'journal.packages': 'Packages collected', 'journal.deposit': 'Deposit recovered', 'journal.bestiary': 'Bestiary', 'journal.unknown': '???', 'journal.secrets': 'Secrets', 'journal.completion': 'Completion',
-  'credits.text': 'Game by Erwin Słabuszewski. Code and procedural art generated in the Marioosh repository. Fonts: Press Start 2P, Noto Sans SC and Noto Sans Arabic (SIL OFL 1.1). All music and sounds are synthesised on the fly — original.',
+  'credits.text': 'Game by huSk. Code and procedural art generated in the Marioosh repository. Fonts: Press Start 2P, Noto Sans SC and Noto Sans Arabic (SIL OFL 1.1). All music and sounds are synthesised on the fly — original.',
   'caption.pet': '[plastic click]', 'caption.can': '[can ping]', 'caption.oneup': '[extra-life fanfare]', 'caption.beam': '[petrifying beam]', 'caption.warn': '[warning]', 'caption.petrify': '[stone rumble]', 'caption.teleport': '[pulse flowing]', 'caption.hit': '[hit]', 'caption.rock': '[falling boulder]', 'caption.bossHit': '[boss hit]', 'caption.checkpoint': '[checkpoint]', 'caption.free': '[resident freed]',
   'touch.hint': 'Touch controls enabled', 'fs.hint': 'F — fullscreen',
   'coop.p1': 'PLAYER 1', 'coop.p2': 'PLAYER 2', 'solo.switch': 'Switch brother',

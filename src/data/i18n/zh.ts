@@ -81,7 +81,7 @@ const zh: Dict = {
   'end.s4': '达里奥什：“不过这次我们要带两个装罐子的大袋子。”',
   'end.tbc': '未完待续……', 'end.unlock': '已解锁“夜班模式”和新服装！', 'end.stats': '居民 {r}/96 · 碎片 {s}/8 · 笔记 {n}/8',
   'journal.title': '日志', 'journal.planets': '星球', 'journal.residents': '获救居民', 'journal.shards': '水晶碎片', 'journal.notes': '斯嘉丽的笔记', 'journal.packages': '已收集容器', 'journal.deposit': '已追回押金', 'journal.bestiary': '怪物图鉴', 'journal.unknown': '???', 'journal.secrets': '秘密', 'journal.completion': '完成度',
-  'credits.text': '游戏：Erwin Słabuszewski。代码与程序化美术生成于 Marioosh 仓库。字体：Press Start 2P、Noto Sans SC、Noto Sans Arabic（SIL OFL 1.1）。所有音乐与音效均为实时合成的原创内容。',
+  'credits.text': '游戏：huSk。代码与程序化美术生成于 Marioosh 仓库。字体：Press Start 2P、Noto Sans SC、Noto Sans Arabic（SIL OFL 1.1）。所有音乐与音效均为实时合成的原创内容。',
   'caption.pet': '[塑料咔嗒声]', 'caption.can': '[易拉罐叮声]', 'caption.oneup': '[加命号角]', 'caption.beam': '[石化光束]', 'caption.warn': '[警告]', 'caption.petrify': '[石头隆隆声]', 'caption.teleport': '[脉冲流动]', 'caption.hit': '[命中]', 'caption.rock': '[落石]', 'caption.bossHit': '[首领受击]', 'caption.checkpoint': '[检查点]', 'caption.free': '[居民获救]',
   'touch.hint': '已启用触屏控制', 'fs.hint': 'F — 全屏',
   'coop.p1': '玩家 1', 'coop.p2': '玩家 2', 'solo.switch': '切换兄弟',

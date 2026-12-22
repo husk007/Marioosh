@@ -104,3 +104,12 @@ npm run build && npm run test:e2e
 Releases (tag `vX.Y.Z`) are built by GitHub Actions for web, Windows, Linux, Android and iOS (unsigned simulator build — signing needs your Apple/Android credentials). See [`docs/PLATFORMS.md`](docs/PLATFORMS.md). Known gaps: levels are procedurally generated from the stage-2 blueprint, 7 levels are beyond the reachability bot and need manual playtesting, and Android/iOS binaries have not been run on physical devices by the author.
 
 Licence: code MIT (see `LICENSE`), fonts SIL OFL 1.1 — see [`docs/LICENSES.md`](docs/LICENSES.md).
+
+---
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/husk/husk-lockup-light.svg">
+  <img src="brand/husk/husk-lockup-dark.svg" alt="huSk" width="120">
+</picture>
+
+Zrobione przez **huSk**

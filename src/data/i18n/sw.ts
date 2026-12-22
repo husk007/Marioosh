@@ -81,7 +81,7 @@ const sw: Dict = {
   'end.s4': 'Darioosh: "Lakini mara hii tunabeba magunia mawili ya makopo."',
   'end.tbc': 'ITAENDELEA…', 'end.unlock': 'Hali ya "Zamu ya Usiku" na mavazi mapya yamefunguliwa!', 'end.stats': 'Wakazi {r}/96 · Vipande {s}/8 · Maandishi {n}/8',
   'journal.title': 'Shajara', 'journal.planets': 'Sayari', 'journal.residents': 'Wakazi walioachiliwa', 'journal.shards': 'Vipande vya Fuwele', 'journal.notes': 'Maandishi ya Scarlet', 'journal.packages': 'Vifungashio vilivyokusanywa', 'journal.deposit': 'Amana iliyorudishwa', 'journal.bestiary': 'Kitabu cha Viumbe', 'journal.unknown': '???', 'journal.secrets': 'Siri', 'journal.completion': 'Ukamilifu',
-  'credits.text': 'Mchezo: Erwin Słabuszewski. Msimbo na michoro ya kiprosijura vimeundwa katika hazina ya Marioosh. Fonti: Press Start 2P, Noto Sans SC na Noto Sans Arabic (SIL OFL 1.1). Muziki na sauti zote zinaundwa papo hapo — asili.',
+  'credits.text': 'Mchezo: huSk. Msimbo na michoro ya kiprosijura vimeundwa katika hazina ya Marioosh. Fonti: Press Start 2P, Noto Sans SC na Noto Sans Arabic (SIL OFL 1.1). Muziki na sauti zote zinaundwa papo hapo — asili.',
   'caption.pet': '[mbonyezo wa plastiki]', 'caption.can': '[mlio wa kopo]', 'caption.oneup': '[fanfare ya maisha]', 'caption.beam': '[mwale wa kugeuza jiwe]', 'caption.warn': '[onyo]', 'caption.petrify': '[mngurumo wa jiwe]', 'caption.teleport': '[mtiririko wa msukumo]', 'caption.hit': '[pigo]', 'caption.rock': '[mwamba unaoanguka]', 'caption.bossHit': '[bosi amepigwa]', 'caption.checkpoint': '[kituo cha ukaguzi]', 'caption.free': '[mkazi ameachiliwa]',
   'touch.hint': 'Vidhibiti vya kugusa vimewashwa', 'fs.hint': 'F — skrini nzima',
   'coop.p1': 'MCHEZAJI 1', 'coop.p2': 'MCHEZAJI 2', 'solo.switch': 'Badilisha ndugu',

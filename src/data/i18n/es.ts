@@ -81,7 +81,7 @@ const es: Dict = {
   'end.s4': 'Darioosh: «Pero esta vez llevamos dos sacos para las latas.»',
   'end.tbc': 'CONTINUARÁ…', 'end.unlock': '¡Modo «Turno de noche» y nuevos atuendos desbloqueados!', 'end.stats': 'Habitantes {r}/96 · Fragmentos {s}/8 · Notas {n}/8',
   'journal.title': 'Diario', 'journal.planets': 'Planetas', 'journal.residents': 'Habitantes liberados', 'journal.shards': 'Fragmentos del Cristal', 'journal.notes': 'Notas de Scarlet', 'journal.packages': 'Envases recogidos', 'journal.deposit': 'Fianza recuperada', 'journal.bestiary': 'Bestiario', 'journal.unknown': '???', 'journal.secrets': 'Secretos', 'journal.completion': 'Completado',
-  'credits.text': 'Juego de Erwin Słabuszewski. Código y arte procedural generados en el repositorio Marioosh. Fuentes: Press Start 2P, Noto Sans SC y Noto Sans Arabic (SIL OFL 1.1). Toda la música y los sonidos se sintetizan en tiempo real: originales.',
+  'credits.text': 'Juego de huSk. Código y arte procedural generados en el repositorio Marioosh. Fuentes: Press Start 2P, Noto Sans SC y Noto Sans Arabic (SIL OFL 1.1). Toda la música y los sonidos se sintetizan en tiempo real: originales.',
   'caption.pet': '[clic de plástico]', 'caption.can': '[tintineo de lata]', 'caption.oneup': '[fanfarria de vida]', 'caption.beam': '[rayo petrificante]', 'caption.warn': '[aviso]', 'caption.petrify': '[retumbar de piedra]', 'caption.teleport': '[pulso de energía]', 'caption.hit': '[golpe]', 'caption.rock': '[roca cayendo]', 'caption.bossHit': '[jefe golpeado]', 'caption.checkpoint': '[punto de control]', 'caption.free': '[habitante liberado]',
   'touch.hint': 'Controles táctiles activados', 'fs.hint': 'F — pantalla completa',
   'coop.p1': 'JUGADOR 1', 'coop.p2': 'JUGADOR 2', 'solo.switch': 'Cambiar de hermano',
