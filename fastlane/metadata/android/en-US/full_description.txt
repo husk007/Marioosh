@@ -1,0 +1,11 @@
+Marioosh & Darioosh: The Curse of the Catoblepas – a 2D platformer about two brothers.
+
+• 32 levels across 8 worlds, boss fights and secrets
+• two heroes with different abilities
+• touch controls and gamepad support
+• 3 save slots and accessibility settings
+• Polish, English, Chinese, Spanish, Swahili and Arabic
+
+No ads and no account.
+
+Made by huSk
